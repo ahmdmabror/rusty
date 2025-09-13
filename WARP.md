@@ -54,6 +54,33 @@ fn set_bit(memory: u8, what: Bit, position: u8) -> u8 {
 - Ensure the bit position is within the width of the integer type (0-7 for u8)
 - Uses bitwise AND with NOT for clearing, OR for setting
 
+### Binary file I/O functions
+
+Three new functions handle single u8 persistence:
+
+**save_memory(path, value)** - Saves a single byte to disk
+```rust path=null start=null
+// Creates or truncates file, writes exactly 1 byte
+save_memory("memory.bin", 0b10000101)?;
+```
+
+**load_memory(path)** - Loads a single byte from disk  
+```rust path=null start=null
+// Reads exactly 1 byte; returns UnexpectedEof if file too short
+let value: u8 = load_memory("memory.bin")?;
+```
+
+**preview_file(path)** - Shows binary file contents as bit strings
+```rust path=null start=null
+// Returns "10000101" for a single-byte file containing 0x85
+let binary_view = preview_file("memory.bin")?;
+println!("File contents: {}", binary_view);
+```
+
+- All functions use `io::Result<T>` for proper error handling
+- Relative paths resolve to project root when using `cargo run`
+- The constant `MEMORY_FILE` defaults to `"memory.bin"`
+
 ## Development commands
 
 Prerequisites:
@@ -88,7 +115,7 @@ cargo doc --no-deps --open
 
 ## Examples
 
-Current program output demonstrates bit manipulation:
+Current program output demonstrates bit manipulation and binary file I/O:
 ```bash
 cargo run
 ```
@@ -98,13 +125,26 @@ memory: 00000001
 memory: 00000101
 memory: 00010101
 memory: 00000101
+Saving memory to memory.bin...
+Saved.
+memory.bin contents (binary): 00000101
+Loaded memory: 00000101
+Modified memory: 10000101
+memory.bin updated (binary): 10000101
 ```
 
-This shows:
+**Bit manipulation demo** (first 4 lines):
 1. Starting with `0b00000001` (bit 0 set)
 2. Setting bit 2: `0b00000101`
 3. Setting bit 4: `0b00010101` 
 4. Clearing bit 4: `0b00000101`
+
+**Binary file I/O demo** (remaining lines):
+5. Save the final memory state (`0b00000101`) to `memory.bin`
+6. Preview the binary file contents (matches saved value)
+7. Load the value back from file (round-trip verification)
+8. Modify the loaded value (set bit 7: `0b10000101`)
+9. Save and preview the updated value
 
 Basic usage pattern:
 ```rust path=null start=null
